@@ -6,5 +6,11 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "grpcio",
-    "grpcio-tools"
+    "grpcio-tools",
+    "alembic",
+    "alembic[asyncio]",
+    "sqlalchemy",
+    "asyncpg",
+    "python-dotenv",
+    "greenlet"
 ]
