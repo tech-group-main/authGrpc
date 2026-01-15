@@ -3,6 +3,9 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
+GRPC_HOST_LOCAL = os.environ.get("GRPC_HOST_LOCAL", "localhost")
+GRPC_PORT = os.environ.get("GRPC_PORT", "50051")
+
 # Получение переменных окружения
 DB_USER = os.environ.get("DB_USER")
 DB_PASS = os.environ.get("DB_PASS")
