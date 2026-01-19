@@ -1,20 +1,20 @@
 import asyncio
-from src.database import engine
-from sqlalchemy import text
+from src.server import Server
 
-async def test_connection():
-    if engine is None:
-        raise RuntimeError("Engine is None")
-
-    async with engine.connect() as conn:
-        result = await conn.execute(text("SELECT 1"))
-        print("DB OK:", result.scalar())
+from src.config import GRPC_HOST, GRPC_PORT
 
 
-def main():
-    print("Hello from auth!")
-    asyncio.run(test_connection())
+async def main():
+    """Запускает gRPC сервер аутентификации."""
+    server = Server(
+        host=GRPC_HOST,
+        port=GRPC_PORT
+    )
+    try:
+        await server.run()
+    except KeyboardInterrupt:
+        await server.stop()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

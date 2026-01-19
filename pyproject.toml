@@ -14,5 +14,6 @@ dependencies = [
     "sqlalchemy",
     "asyncpg",
     "python-dotenv",
-    "greenlet"
+    "greenlet",
+    "python-jose"
 ]

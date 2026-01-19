@@ -9,6 +9,10 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from alembic import context
 
 from src.database import Base, _db_url
+
+from src.models.auth_identities import AuthIdentitie
+from src.models.auth_users import AuthUsers
+from src.models.refresh_tokens import RefreshTokens
 # from src.auth.model import UserModel
 # from src.wallet.acc.model import AccountWalletModel
 

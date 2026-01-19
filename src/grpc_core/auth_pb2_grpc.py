@@ -40,6 +40,11 @@ class AuthServiceStub(object):
                 request_serializer=auth__pb2.AuthTelegramRequest.SerializeToString,
                 response_deserializer=auth__pb2.AuthTelegramResponse.FromString,
                 _registered_method=True)
+        self.GetCurrentUser = channel.unary_unary(
+                '/auth.AuthService/GetCurrentUser',
+                request_serializer=auth__pb2.GetCurrentUserRequest.SerializeToString,
+                response_deserializer=auth__pb2.GetCurrentUserResponse.FromString,
+                _registered_method=True)
 
 
 class AuthServiceServicer(object):
@@ -54,6 +59,13 @@ class AuthServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetCurrentUser(self, request, context):
+        """GetCurrentUser возвращает информацию о текущем пользователе по JWT токену.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_AuthServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -61,6 +73,11 @@ def add_AuthServiceServicer_to_server(servicer, server):
                     servicer.AuthTelegram,
                     request_deserializer=auth__pb2.AuthTelegramRequest.FromString,
                     response_serializer=auth__pb2.AuthTelegramResponse.SerializeToString,
+            ),
+            'GetCurrentUser': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetCurrentUser,
+                    request_deserializer=auth__pb2.GetCurrentUserRequest.FromString,
+                    response_serializer=auth__pb2.GetCurrentUserResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -91,6 +108,33 @@ class AuthService(object):
             '/auth.AuthService/AuthTelegram',
             auth__pb2.AuthTelegramRequest.SerializeToString,
             auth__pb2.AuthTelegramResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetCurrentUser(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/auth.AuthService/GetCurrentUser',
+            auth__pb2.GetCurrentUserRequest.SerializeToString,
+            auth__pb2.GetCurrentUserResponse.FromString,
             options,
             channel_credentials,
             insecure,

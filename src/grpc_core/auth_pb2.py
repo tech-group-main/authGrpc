@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nauth.proto\x12\x04\x61uth\"(\n\x13\x41uthTelegramRequest\x12\x11\n\tinit_data\x18\x01 \x01(\t\")\n\x14\x41uthTelegramResponse\x12\x11\n\tjwt_token\x18\x01 \x01(\t2T\n\x0b\x41uthService\x12\x45\n\x0c\x41uthTelegram\x12\x19.auth.AuthTelegramRequest\x1a\x1a.auth.AuthTelegramResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nauth.proto\x12\x04\x61uth\"(\n\x13\x41uthTelegramRequest\x12\x11\n\tinit_data\x18\x01 \x01(\t\")\n\x14\x41uthTelegramResponse\x12\x11\n\tjwt_token\x18\x01 \x01(\t\"*\n\x15GetCurrentUserRequest\x12\x11\n\tjwt_token\x18\x01 \x01(\t\")\n\x16GetCurrentUserResponse\x12\x0f\n\x07user_id\x18\x01 \x01(\t2\xa1\x01\n\x0b\x41uthService\x12\x45\n\x0c\x41uthTelegram\x12\x19.auth.AuthTelegramRequest\x1a\x1a.auth.AuthTelegramResponse\x12K\n\x0eGetCurrentUser\x12\x1b.auth.GetCurrentUserRequest\x1a\x1c.auth.GetCurrentUserResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,6 +35,10 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_AUTHTELEGRAMREQUEST']._serialized_end=60
   _globals['_AUTHTELEGRAMRESPONSE']._serialized_start=62
   _globals['_AUTHTELEGRAMRESPONSE']._serialized_end=103
-  _globals['_AUTHSERVICE']._serialized_start=105
-  _globals['_AUTHSERVICE']._serialized_end=189
+  _globals['_GETCURRENTUSERREQUEST']._serialized_start=105
+  _globals['_GETCURRENTUSERREQUEST']._serialized_end=147
+  _globals['_GETCURRENTUSERRESPONSE']._serialized_start=149
+  _globals['_GETCURRENTUSERRESPONSE']._serialized_end=190
+  _globals['_AUTHSERVICE']._serialized_start=193
+  _globals['_AUTHSERVICE']._serialized_end=354
 # @@protoc_insertion_point(module_scope)
