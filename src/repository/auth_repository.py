@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession, AsyncEngine
-from sqlalchemy import select
+from sqlalchemy import select, update, insert
 
 from datetime import datetime, timedelta
 
@@ -7,6 +7,8 @@ from src.models.auth_identities import AuthIdentitie, AuthProvider
 from src.models.auth_users import AuthUsers
 from src.models.refresh_tokens import RefreshToken
 from src.schemes.auth_telegram_scheme import AuthIdentitieReturnScheme
+from src.config import REFRESH_TOKEN_EXPIRE_DAYS
+
 
 class AuthRepository:
     def __init__(self, engine: AsyncEngine):
@@ -67,7 +69,7 @@ class AuthRepository:
         ip_address: str | None,
         client_app: str | None,
         auth_provider: AuthProvider,
-        expires_in_days: int = 30
+        expires_in_days: int = REFRESH_TOKEN_EXPIRE_DAYS
     ) -> RefreshToken:
         async with AsyncSession(self.engine) as session:
             refresh = RefreshToken(
@@ -82,3 +84,69 @@ class AuthRepository:
             await session.commit()
             await session.refresh(refresh)
             return refresh
+
+    async def rotate_refresh_token(
+        self,
+        old_refresh_id: str,
+        ip_address: str | None,
+        user_agent: str | None,
+        client_app: str | None,
+        auth_provider: AuthProvider = AuthProvider.TELEGRAM,
+    ) -> tuple[str, str]:  # возвращаем user_id и новый refresh_id
+
+        async with AsyncSession(self.engine) as session:
+            async with session.begin():
+                # 1️⃣ Получаем старый refresh token
+                stmt = (
+                    select(RefreshToken)
+                    .where(
+                        RefreshToken.id == old_refresh_id,
+                        RefreshToken.revoked.is_(False),
+                        RefreshToken.expires_at > datetime.utcnow(),
+                    )
+                    .with_for_update()
+                )
+                result = await session.execute(stmt)
+                old_refresh: RefreshToken | None = result.scalar_one_or_none()
+
+                if not old_refresh:
+                    raise ValueError("Invalid, expired or revoked refresh token")
+
+                # 2️⃣ revoke старый токен
+                old_refresh.revoked = True
+                old_refresh.updated_at = datetime.utcnow()
+
+                # 3️⃣ создаём новый refresh token
+                new_refresh = RefreshToken(
+                    user_id=old_refresh.user_id,
+                    ip_address=ip_address,
+                    user_agent=user_agent,
+                    client_app=client_app,
+                    auth_provider=old_refresh.auth_provider,
+                    expires_at=datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
+                )
+
+                session.add(new_refresh)
+                await session.flush()  # UUIDv7 генерируется здесь
+
+                return old_refresh.user_id, new_refresh.id  # <-- возвращаем только простые данные
+
+    # async def revoke_refresh_token(self, refresh_id: str):
+    #     async with AsyncSession(self.engine) as session:
+    #         query = (
+    #             update(RefreshToken)
+    #             .where(
+    #                 RefreshToken.id == refresh_id,
+    #                 RefreshToken.revoked.is_(False),
+    #             )
+    #             .values(
+    #                 revoked=True,
+    #                 updated_at=datetime.utcnow()
+    #             )
+    #         )
+
+    #         result = await session.execute(query)
+    #         await session.commit()
+
+    #         if result.rowcount == 0:
+    #             raise ValueError("Refresh token already revoked or not found")

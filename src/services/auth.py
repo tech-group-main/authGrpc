@@ -10,6 +10,8 @@ from src.pkg.auth.auth_telegram import verify_telegram_init_data
 from src.models.auth_identities import AuthProvider
 from src.pkg.auth.auth import (create_access_token, 
                               verify_access_token)
+
+import grpc
 import json
 
 class AuthService(auth_pb2_grpc.AuthServiceServicer):
@@ -22,7 +24,7 @@ class AuthService(auth_pb2_grpc.AuthServiceServicer):
         self.repository = repository
         self.TG_BOT_TOKEN = tg_bot_token
 
-    async def GetCurrentUser(self, request, context) -> auth_pb2.GetCurrentUserResponse:
+    async def GetCurrentUser(self, request, context: grpc.ServicerContext) -> auth_pb2.GetCurrentUserResponse:
         """Обрабатывает запрос получения текущего пользователя.
         
         Args:
@@ -49,8 +51,8 @@ class AuthService(auth_pb2_grpc.AuthServiceServicer):
             return GetCurrentUserResponse(
                 user_id=""
             )
-
-    async def AuthTelegram(self, request, context) -> auth_pb2.AuthResponse:
+        
+    async def AuthTelegram(self, request, context: grpc.ServicerContext) -> auth_pb2.AuthResponse:
         """Обрабатывает запрос аутентификации через Telegram.
         
         Args:
@@ -92,15 +94,74 @@ class AuthService(auth_pb2_grpc.AuthServiceServicer):
                 print("User found:", user)
 
 
-            jwt_token = create_access_token(subject=user.user_id)
-            
+            access_token = create_access_token(subject=user.user_id)
+
+            metadata = dict(context.invocation_metadata())
+
+            ip_address = metadata.get("x-real-ip")
+            user_agent = metadata.get("user-agent")
+            client_app = metadata.get("x-client-app")
+
+            refresh_token = await self.repository.create_refresh_token(
+                user_id=user.user_id,
+                user_agent=user_agent,
+                ip_address=ip_address,
+                client_app=client_app,
+                auth_provider=AuthProvider.TELEGRAM
+            )
+
             response = AuthResponse(
-                access_token=jwt_token,
-                refresh_token=""  # Добавьте логику для создания refresh_token, если необходимо
+                access_token=access_token,
+                refresh_token=refresh_token.id  # Добавьте логику для создания refresh_token, если необходимо
             )
             return response
         except Exception as e:
             print(f"Error in AuthTelegram: {e}")
+            context.set_details(str(e))
+            context.set_code(1)  # CANCELLED
+            return AuthResponse(
+                access_token="",
+                refresh_token=""
+            )
+        
+    async def RefreshToken(self, request, context: grpc.ServicerContext) -> auth_pb2.AuthResponse:
+        """Обрабатывает запрос обновления токена.
+        
+        Args:
+            request: Запрос от клиента (RefreshTokenRequest)
+            context: Контекст gRPC
+            
+        Returns:
+            AuthResponse с новым JWT токеном
+        """
+        try:
+            # Конвертируем gRPC сообщение в словарь
+            request_dict = self.message.rpc_to_dict(request)
+            request_obj = auth_pb2.RefreshTokenRequest(**request_dict)
+
+            metadata = dict(context.invocation_metadata())
+
+            ip_address = metadata.get("x-real-ip")
+            user_agent = metadata.get("user-agent")
+            client_app = metadata.get("x-client-app")
+
+            refresh_token = await self.repository.rotate_refresh_token(
+                old_refresh_id=request_obj.refresh_token,
+                ip_address=ip_address,
+                user_agent=user_agent,
+                client_app=client_app,
+                auth_provider=AuthProvider.TELEGRAM
+            )
+
+            access_token = create_access_token(subject=refresh_token[0])
+
+            response = AuthResponse(
+                access_token=access_token,
+                refresh_token=refresh_token[1]  # Возвращаем новый refresh token
+            )
+            return response
+        except Exception as e:
+            print(f"Error in RefreshToken: {e}")
             context.set_details(str(e))
             context.set_code(1)  # CANCELLED
             return AuthResponse(
