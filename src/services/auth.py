@@ -1,6 +1,6 @@
 from src.grpc_core import auth_pb2_grpc, auth_pb2
 from src.grpc_core.auth_pb2 import (AuthTelegramRequest, 
-                                    AuthTelegramResponse, 
+                                    AuthResponse, 
                                     GetCurrentUserRequest, 
                                     GetCurrentUserResponse)
 
@@ -37,7 +37,7 @@ class AuthService(auth_pb2_grpc.AuthServiceServicer):
             request_dict = self.message.rpc_to_dict(request)
             request_obj = GetCurrentUserRequest(**request_dict)
 
-            user_id = verify_access_token(request_obj.jwt_token)
+            user_id = verify_access_token(request_obj.access_token)
 
             return GetCurrentUserResponse(
                 user_id=user_id
@@ -50,7 +50,7 @@ class AuthService(auth_pb2_grpc.AuthServiceServicer):
                 user_id=""
             )
 
-    async def AuthTelegram(self, request, context) -> auth_pb2.AuthTelegramResponse:
+    async def AuthTelegram(self, request, context) -> auth_pb2.AuthResponse:
         """Обрабатывает запрос аутентификации через Telegram.
         
         Args:
@@ -58,7 +58,7 @@ class AuthService(auth_pb2_grpc.AuthServiceServicer):
             context: Контекст gRPC
             
         Returns:
-            AuthTelegramResponse с JWT токеном
+            AuthResponse с JWT токеном
         """
         try:
             # Конвертируем gRPC сообщение в словарь
@@ -94,14 +94,16 @@ class AuthService(auth_pb2_grpc.AuthServiceServicer):
 
             jwt_token = create_access_token(subject=user.user_id)
             
-            response = AuthTelegramResponse(
-                jwt_token=jwt_token
+            response = AuthResponse(
+                access_token=jwt_token,
+                refresh_token=""  # Добавьте логику для создания refresh_token, если необходимо
             )
             return response
         except Exception as e:
             print(f"Error in AuthTelegram: {e}")
             context.set_details(str(e))
             context.set_code(1)  # CANCELLED
-            return AuthTelegramResponse(
-                jwt_token=""
+            return AuthResponse(
+                access_token="",
+                refresh_token=""
             )
