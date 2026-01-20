@@ -12,7 +12,7 @@ from src.database import Base, _db_url
 
 from src.models.auth_identities import AuthIdentitie
 from src.models.auth_users import AuthUsers
-from src.models.refresh_tokens import RefreshTokens
+from src.models.refresh_tokens import RefreshToken
 # from src.auth.model import UserModel
 # from src.wallet.acc.model import AccountWalletModel
 

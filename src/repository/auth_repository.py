@@ -1,8 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession, AsyncEngine
 from sqlalchemy import select
 
+from datetime import datetime, timedelta
+
 from src.models.auth_identities import AuthIdentitie, AuthProvider
 from src.models.auth_users import AuthUsers
+from src.models.refresh_tokens import RefreshTokens
 from src.schemes.auth_telegram_scheme import AuthIdentitieReturnScheme
 
 class AuthRepository:
@@ -56,3 +59,26 @@ class AuthRepository:
             await session.commit()
             await session.refresh(new_identity)
             return AuthIdentitieReturnScheme.model_validate(new_identity)
+    
+    async def create_refresh_token(
+        self,
+        user_id: str,
+        user_agent: str | None,
+        ip_address: str | None,
+        client_app: str | None,
+        auth_provider: AuthProvider,
+        expires_in_days: int = 30
+    ) -> RefreshTokens:
+        async with AsyncSession(self.engine) as session:
+            refresh = RefreshTokens(
+                user_id=user_id,
+                user_agent=user_agent,
+                ip_address=ip_address,
+                client_app=client_app,
+                auth_provider=auth_provider,
+                expires_at=datetime.utcnow() + timedelta(days=expires_in_days)
+            )
+            session.add(refresh)
+            await session.commit()
+            await session.refresh(refresh)
+            return refresh
