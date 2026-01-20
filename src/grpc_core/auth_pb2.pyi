@@ -10,17 +10,19 @@ class AuthTelegramRequest(_message.Message):
     init_data: str
     def __init__(self, init_data: _Optional[str] = ...) -> None: ...
 
-class AuthTelegramResponse(_message.Message):
-    __slots__ = ("jwt_token",)
-    JWT_TOKEN_FIELD_NUMBER: _ClassVar[int]
-    jwt_token: str
-    def __init__(self, jwt_token: _Optional[str] = ...) -> None: ...
+class AuthResponse(_message.Message):
+    __slots__ = ("access_token", "refresh_token")
+    ACCESS_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    REFRESH_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    access_token: str
+    refresh_token: str
+    def __init__(self, access_token: _Optional[str] = ..., refresh_token: _Optional[str] = ...) -> None: ...
 
 class GetCurrentUserRequest(_message.Message):
-    __slots__ = ("jwt_token",)
-    JWT_TOKEN_FIELD_NUMBER: _ClassVar[int]
-    jwt_token: str
-    def __init__(self, jwt_token: _Optional[str] = ...) -> None: ...
+    __slots__ = ("access_token",)
+    ACCESS_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    access_token: str
+    def __init__(self, access_token: _Optional[str] = ...) -> None: ...
 
 class GetCurrentUserResponse(_message.Message):
     __slots__ = ("user_id",)

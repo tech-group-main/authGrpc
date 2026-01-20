@@ -38,7 +38,7 @@ class AuthServiceStub(object):
         self.AuthTelegram = channel.unary_unary(
                 '/auth.AuthService/AuthTelegram',
                 request_serializer=auth__pb2.AuthTelegramRequest.SerializeToString,
-                response_deserializer=auth__pb2.AuthTelegramResponse.FromString,
+                response_deserializer=auth__pb2.AuthResponse.FromString,
                 _registered_method=True)
         self.GetCurrentUser = channel.unary_unary(
                 '/auth.AuthService/GetCurrentUser',
@@ -72,7 +72,7 @@ def add_AuthServiceServicer_to_server(servicer, server):
             'AuthTelegram': grpc.unary_unary_rpc_method_handler(
                     servicer.AuthTelegram,
                     request_deserializer=auth__pb2.AuthTelegramRequest.FromString,
-                    response_serializer=auth__pb2.AuthTelegramResponse.SerializeToString,
+                    response_serializer=auth__pb2.AuthResponse.SerializeToString,
             ),
             'GetCurrentUser': grpc.unary_unary_rpc_method_handler(
                     servicer.GetCurrentUser,
@@ -107,7 +107,7 @@ class AuthService(object):
             target,
             '/auth.AuthService/AuthTelegram',
             auth__pb2.AuthTelegramRequest.SerializeToString,
-            auth__pb2.AuthTelegramResponse.FromString,
+            auth__pb2.AuthResponse.FromString,
             options,
             channel_credentials,
             insecure,

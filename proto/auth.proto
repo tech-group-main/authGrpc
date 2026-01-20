@@ -10,13 +10,14 @@ message AuthTelegramRequest {
 }
 
 // Ответ при успешной аутентификации через Telegram
-message AuthTelegramResponse {
-  // JWT токен для доступа к API
-  string jwt_token = 1;
+message AuthResponse {
+  // Access токен для доступа к API
+  string access_token = 1;
+  string refresh_token = 2;
 }
 
 message GetCurrentUserRequest {
-  string jwt_token = 1;
+  string access_token = 1;
 }
 
 message GetCurrentUserResponse {
@@ -27,7 +28,7 @@ message GetCurrentUserResponse {
 service AuthService {
   // AuthTelegram выполняет аутентификацию пользователя через Telegram Web App.
   // Принимает подписанные данные инициализации от Telegram и возвращает JWT токен.
-  rpc AuthTelegram(AuthTelegramRequest) returns (AuthTelegramResponse);
+  rpc AuthTelegram(AuthTelegramRequest) returns (AuthResponse);
   // GetCurrentUser возвращает информацию о текущем пользователе по JWT токену.
   rpc GetCurrentUser(GetCurrentUserRequest) returns (GetCurrentUserResponse);
 }
