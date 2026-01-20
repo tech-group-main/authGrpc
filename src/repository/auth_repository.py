@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from src.models.auth_identities import AuthIdentitie, AuthProvider
 from src.models.auth_users import AuthUsers
-from src.models.refresh_tokens import RefreshTokens
+from src.models.refresh_tokens import RefreshToken
 from src.schemes.auth_telegram_scheme import AuthIdentitieReturnScheme
 
 class AuthRepository:
@@ -68,9 +68,9 @@ class AuthRepository:
         client_app: str | None,
         auth_provider: AuthProvider,
         expires_in_days: int = 30
-    ) -> RefreshTokens:
+    ) -> RefreshToken:
         async with AsyncSession(self.engine) as session:
-            refresh = RefreshTokens(
+            refresh = RefreshToken(
                 user_id=user_id,
                 user_agent=user_agent,
                 ip_address=ip_address,
