@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nauth.proto\x12\x04\x61uth\"(\n\x13\x41uthTelegramRequest\x12\x11\n\tinit_data\x18\x01 \x01(\t\";\n\x0c\x41uthResponse\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x01 \x01(\t\x12\x15\n\rrefresh_token\x18\x02 \x01(\t\"-\n\x15GetCurrentUserRequest\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x01 \x01(\t\")\n\x16GetCurrentUserResponse\x12\x0f\n\x07user_id\x18\x01 \x01(\t2\x99\x01\n\x0b\x41uthService\x12=\n\x0c\x41uthTelegram\x12\x19.auth.AuthTelegramRequest\x1a\x12.auth.AuthResponse\x12K\n\x0eGetCurrentUser\x12\x1b.auth.GetCurrentUserRequest\x1a\x1c.auth.GetCurrentUserResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nauth.proto\x12\x04\x61uth\"(\n\x13\x41uthTelegramRequest\x12\x11\n\tinit_data\x18\x01 \x01(\t\";\n\x0c\x41uthResponse\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x01 \x01(\t\x12\x15\n\rrefresh_token\x18\x02 \x01(\t\"-\n\x15GetCurrentUserRequest\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x01 \x01(\t\")\n\x16GetCurrentUserResponse\x12\x0f\n\x07user_id\x18\x01 \x01(\t\",\n\x13RefreshTokenRequest\x12\x15\n\rrefresh_token\x18\x01 \x01(\t2\xd8\x01\n\x0b\x41uthService\x12=\n\x0c\x41uthTelegram\x12\x19.auth.AuthTelegramRequest\x1a\x12.auth.AuthResponse\x12K\n\x0eGetCurrentUser\x12\x1b.auth.GetCurrentUserRequest\x1a\x1c.auth.GetCurrentUserResponse\x12=\n\x0cRefreshToken\x12\x19.auth.RefreshTokenRequest\x1a\x12.auth.AuthResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -39,6 +39,8 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_GETCURRENTUSERREQUEST']._serialized_end=168
   _globals['_GETCURRENTUSERRESPONSE']._serialized_start=170
   _globals['_GETCURRENTUSERRESPONSE']._serialized_end=211
-  _globals['_AUTHSERVICE']._serialized_start=214
-  _globals['_AUTHSERVICE']._serialized_end=367
+  _globals['_REFRESHTOKENREQUEST']._serialized_start=213
+  _globals['_REFRESHTOKENREQUEST']._serialized_end=257
+  _globals['_AUTHSERVICE']._serialized_start=260
+  _globals['_AUTHSERVICE']._serialized_end=476
 # @@protoc_insertion_point(module_scope)

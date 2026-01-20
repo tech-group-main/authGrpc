@@ -24,6 +24,10 @@ message GetCurrentUserResponse {
   string user_id = 1;
 }
 
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
 // AuthService - сервис для аутентификации пользователей
 service AuthService {
   // AuthTelegram выполняет аутентификацию пользователя через Telegram Web App.
@@ -31,4 +35,6 @@ service AuthService {
   rpc AuthTelegram(AuthTelegramRequest) returns (AuthResponse);
   // GetCurrentUser возвращает информацию о текущем пользователе по JWT токену.
   rpc GetCurrentUser(GetCurrentUserRequest) returns (GetCurrentUserResponse);
+  // RefreshToken обновляет access token используя refresh token.
+  rpc RefreshToken(RefreshTokenRequest) returns (AuthResponse);
 }
