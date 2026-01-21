@@ -84,6 +84,30 @@ class AuthRepository:
             await session.commit()
             await session.refresh(refresh)
             return refresh
+    
+    async def revoke_active_refresh_tokens(
+        self,
+        user_id: str,
+        user_agent: str | None,
+        client_app: str | None,
+    ):
+        async with AsyncSession(self.engine) as session:
+            async with session.begin():
+                stmt = (
+                    update(RefreshToken)
+                    .where(
+                        RefreshToken.user_id == user_id,
+                        RefreshToken.user_agent == user_agent,
+                        RefreshToken.client_app == client_app,
+                        RefreshToken.revoked.is_(False),
+                        RefreshToken.expires_at > datetime.utcnow(),
+                    )
+                    .values(
+                        revoked=True,
+                        updated_at=datetime.utcnow(),
+                    )
+                )
+                await session.execute(stmt)
 
     async def rotate_refresh_token(
         self,
@@ -91,7 +115,6 @@ class AuthRepository:
         ip_address: str | None,
         user_agent: str | None,
         client_app: str | None,
-        auth_provider: AuthProvider = AuthProvider.TELEGRAM,
     ) -> tuple[str, str]:  # возвращаем user_id и новый refresh_id
 
         async with AsyncSession(self.engine) as session:
@@ -101,6 +124,8 @@ class AuthRepository:
                     select(RefreshToken)
                     .where(
                         RefreshToken.id == old_refresh_id,
+                        RefreshToken.user_agent == user_agent,
+                        RefreshToken.client_app == client_app,
                         RefreshToken.revoked.is_(False),
                         RefreshToken.expires_at > datetime.utcnow(),
                     )
@@ -120,8 +145,8 @@ class AuthRepository:
                 new_refresh = RefreshToken(
                     user_id=old_refresh.user_id,
                     ip_address=ip_address,
-                    user_agent=user_agent,
-                    client_app=client_app,
+                    user_agent=old_refresh.user_agent,
+                    client_app=old_refresh.client_app,
                     auth_provider=old_refresh.auth_provider,
                     expires_at=datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
                 )

@@ -102,6 +102,12 @@ class AuthService(auth_pb2_grpc.AuthServiceServicer):
             user_agent = metadata.get("user-agent")
             client_app = metadata.get("x-client-app")
 
+            await self.repository.revoke_active_refresh_tokens(
+                user_id=user.user_id,
+                user_agent=user_agent,
+                client_app=client_app,
+            )
+
             refresh_token = await self.repository.create_refresh_token(
                 user_id=user.user_id,
                 user_agent=user_agent,
@@ -149,8 +155,7 @@ class AuthService(auth_pb2_grpc.AuthServiceServicer):
                 old_refresh_id=request_obj.refresh_token,
                 ip_address=ip_address,
                 user_agent=user_agent,
-                client_app=client_app,
-                auth_provider=AuthProvider.TELEGRAM
+                client_app=client_app
             )
 
             access_token = create_access_token(subject=refresh_token[0])
