@@ -3,6 +3,7 @@ from src.server import Server
 
 from src.config import GRPC_HOST, GRPC_PORT
 
+print("hghjhj")
 
 async def main():
     """Запускает gRPC сервер аутентификации."""
@@ -17,4 +18,5 @@ async def main():
 
 
 if __name__ == "__main__":
+    print(76906986)
     asyncio.run(main())

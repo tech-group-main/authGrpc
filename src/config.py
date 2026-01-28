@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-GRPC_HOST = os.environ.get("GRPC_HOST", "localhost")
+GRPC_HOST = os.environ.get("GRPC_HOST", "0.0.0.0")
 GRPC_PORT = os.environ.get("GRPC_PORT", "50051")
 
 # Получение переменных окружения

@@ -3,7 +3,7 @@ import grpc
 from grpc import aio
 
 from src.database import engine
-from src.grpc_core import auth_pb2_grpc
+from grpc_core import auth_pb2_grpc
 from src.services.auth import AuthService
 from src.repository.auth_repository import AuthRepository
 

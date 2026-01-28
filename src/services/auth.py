@@ -1,5 +1,5 @@
-from src.grpc_core import auth_pb2_grpc, auth_pb2
-from src.grpc_core.auth_pb2 import (AuthTelegramRequest, 
+from grpc_core import auth_pb2_grpc, auth_pb2
+from grpc_core.auth_pb2 import (AuthTelegramRequest, 
                                     AuthResponse, 
                                     GetCurrentUserRequest, 
                                     GetCurrentUserResponse)
