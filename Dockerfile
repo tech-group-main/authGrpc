@@ -20,7 +20,7 @@ RUN uv pip install --system .
 
 # Копируем исходный код
 COPY . .
-
+ENV PYTHONUNBUFFERED=1
 # Устанавливаем PYTHONPATH
 ENV PYTHONPATH=/app/src:/app
 
